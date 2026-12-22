@@ -2,7 +2,8 @@
 
 A production-grade, **offline-first Flutter Employee Management app** built with **Clean Architecture**, **GetX**, **SQLite local persistence (`sqflite`)**, **two-way Last-Write-Wins (LWW) + tombstone conflict resolution**, **smart exponential backoff retries**, **`compute()` isolate JSON decoding**, **TTL caching**, **multi-theme (`System / Light / Dark`)**, and **5 Indian languages**.
 
-> **Live Backend:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health · **Monorepo:** https://github.com/dharambudh1/zylu
+> **Live Backend:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health  
+> **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
 
 ---
 

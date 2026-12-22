@@ -52,8 +52,10 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
-### Live Links
-- **GitHub Repository:** https://github.com/dharambudh1/zylu
+### Live Links & Repositories
+- **Monorepo:** https://github.com/dharambudh1/zylu
+- **Frontend (`zylu_frontend`):** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend
+- **Backend (`zylu_backend`):** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
 - **Live API Base URL:** `https://zylu-backend.onrender.com/api/v1`
 - **Health Check:** https://zylu-backend.onrender.com/api/v1/health
 
