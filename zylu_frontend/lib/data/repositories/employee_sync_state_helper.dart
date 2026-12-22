@@ -21,13 +21,15 @@ class EmployeeSyncStateHelper {
   }) async {
     switch (mode) {
       case NetworkMode.online:
+      case NetworkMode.auto:
+        // Do not silently block API calls when connectivity_plus reports `none`
+        // (common on emulators, iOS Simulator, VPNs, or Wi-Fi transitions).
+        // If truly offline, Dio fails fast and the retry queue handles it.
         return true;
       case NetworkMode.offline:
         return false;
       case NetworkMode.flaky:
         return _random.nextBool();
-      case NetworkMode.auto:
-        return checkReal();
     }
   }
 

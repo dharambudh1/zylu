@@ -57,7 +57,6 @@ class SyncController extends GetxController {
             !Get.isRegistered<AuthController>() ||
             Get.find<AuthController>().currentUser.value != null;
         if (hasUser &&
-            isOnline.value &&
             !sessionExpired.value &&
             !isSyncing.value &&
             networkMode.value != NetworkMode.offline) {
@@ -81,7 +80,7 @@ class SyncController extends GetxController {
     networkMode.value = mode;
     _repo.setNetworkMode(mode);
     await refreshStatus();
-    if (mode == NetworkMode.online) {
+    if (mode == NetworkMode.online || mode == NetworkMode.auto) {
       await syncNow(force: true);
     }
   }
@@ -106,6 +105,9 @@ class SyncController extends GetxController {
         try {
           await _repo.syncPending(force: shouldForce);
           await _repo.pullAndMerge();
+          if (networkMode.value != NetworkMode.offline) {
+            isOnline.value = true;
+          }
         } catch (_) {
           // Offline/transient errors remain safely queued for retry backoff.
         }
