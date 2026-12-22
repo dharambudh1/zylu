@@ -3,7 +3,8 @@
 A production-grade, **offline-first Flutter Employee Management app** built with **Clean Architecture**, **GetX**, **SQLite local persistence (`sqflite`)**, **two-way Last-Write-Wins (LWW) + tombstone conflict resolution**, **smart exponential backoff retries**, **`compute()` isolate JSON decoding**, **TTL caching**, **multi-theme (`System / Light / Dark`)**, and **5 Indian languages**.
 
 > **Live Backend:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health  
-> **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
+> **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend  
+> **Docs & Artifacts:** [Implementation Plan](../docs/IMPLEMENTATION_PLAN.md) · [Walkthrough](../docs/WALKTHROUGH.md) · [Spec](../SPEC.md) · [Hosting & Security](../docs/HOSTING_AND_SECURITY.md) · [Postman Collection](../postman/Zylu_Employee_Management.postman_collection.json) · [Backend README](../zylu_backend/README.md)
 
 ---
 
@@ -87,6 +88,13 @@ flutter run \
 | --- | --- |
 | **Email** | `admin@zylu.local` |
 | **Password** | `Password@123` |
+
+### Build Universal Release APK
+
+```bash
+flutter build apk --release
+# Output: build/app/outputs/flutter-apk/app-release.apk (armeabi-v7a, arm64-v8a, x86_64)
+```
 
 ### Verify Code Quality & Tests
 
@@ -225,7 +233,8 @@ zylu_frontend/lib/
   - Android: `edgeToEdge` + `SafeArea` supporting Gesture, 2-button, and 3-button bottom navigation.
   - iOS: explicit `<` back button + `Transition.cupertino` swipe navigation.
   - Global tap-outside keyboard dismissal on non-interactive surfaces.
-  - Custom centered `DirectorySearchField` (pixel-aligned icon, hint, written text, and cursor across iOS & Android).
+  - Centered `DirectorySearchField` with locked `48px` height, `textAlignVertical: TextAlignVertical.center`, and matching icon constraints so hint, text, cursor, and icons never shift on focus or clear.
+  - **Automatic Single-Flight Sync & Cold-Start Handling:** Auto-syncs on login, cold start, app resume (`2s` debounce), reconnect, and `30s` poll; `75s`/`90s` timeouts + silent `/health` warm-up handle Render free-tier spin-down seamlessly.
   - Uniform `24px` chip & trophy badge heights and subtle `Hero` / `TweenAnimationBuilder` / `AnimatedContainer` motion.
 
 ---

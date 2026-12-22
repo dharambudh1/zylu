@@ -3,7 +3,8 @@
 A strict, production-ready **REST API for offline-first Employee Management** built with **Laravel 13 (PHP 8.5)**, **SQLite (WAL mode)**, **Laravel Sanctum**, **dynamic exact-date tenure calculation** (never persisted in DB), **version-keyed TTL caching**, and **100% Pest line coverage**.
 
 > **Live API:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health  
-> **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
+> **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend  
+> **Docs & Artifacts:** [Implementation Plan](../docs/IMPLEMENTATION_PLAN.md) · [Walkthrough](../docs/WALKTHROUGH.md) · [Spec](../SPEC.md) · [Hosting & Security](../docs/HOSTING_AND_SECURITY.md) · [Postman Collection](../postman/Zylu_Employee_Management.postman_collection.json) · [Frontend README](../zylu_frontend/README.md)
 
 ## Live Deployment & Postman Screenshots
 

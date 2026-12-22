@@ -28,13 +28,33 @@ Full-stack **offline-first Employee Management** application built with **Larave
 | --- | --- | --- | --- |
 | **Universal Release APK** | [zylu-universal.apk](assets/releases/zylu-universal.apk) | `armeabi-v7a`, `arm64-v8a`, `x86_64` | Connects directly to live Render HTTPS API (`~58 MB`) |
 
+## Documentation, Specs & Artifacts
+
+| Document | Description |
+| --- | --- |
+| [**Implementation Plan (`docs/IMPLEMENTATION_PLAN.md`)**](docs/IMPLEMENTATION_PLAN.md) | Original AI-native specification-driven implementation plan artifact |
+| [**Walkthrough (`docs/WALKTHROUGH.md`)**](docs/WALKTHROUGH.md) | Build, verification, and architecture walkthrough artifact |
+| [**Specification (`SPEC.md`)**](SPEC.md) | Functional & technical specification, data model, tenure rules, API contract |
+| [**Hosting & Security (`docs/HOSTING_AND_SECURITY.md`)**](docs/HOSTING_AND_SECURITY.md) | TLS/Caddy, Sanctum, Keychain/Keystore, SQLite WAL backups, PostgreSQL scaling path |
+| [**Frontend README (`zylu_frontend/README.md`)**](zylu_frontend/README.md) | Flutter previews, APK, architecture, folder structure, Mermaid flows, build & tests |
+| [**Backend README (`zylu_backend/README.md`)**](zylu_backend/README.md) | Laravel previews, Render/Docker hosting, architecture, API reference, Postman & tests |
+
 ## Structure
 
 ```text
 zylu/
+├── README.md                   # Monorepo overview, previews, APK, Postman & quick start
 ├── SPEC.md                     # Functional & technical specification
-├── README.md                   # Quick-start guide
+├── render.yaml                 # Render Blueprint IaC (Docker Free, Singapore, /health)
+├── assets/
+│   ├── releases/               # zylu-universal.apk (armeabi-v7a, arm64-v8a, x86_64)
+│   └── screenshots/
+│       ├── android/            # 7 Android screenshots (Login -> Settings)
+│       ├── ios/                # 7 iOS screenshots (Login -> Settings)
+│       └── backend/            # Render deployment & Postman live API screenshots
 ├── docs/
+│   ├── IMPLEMENTATION_PLAN.md  # Initial implementation plan artifact
+│   ├── WALKTHROUGH.md          # Engineering walkthrough artifact
 │   └── HOSTING_AND_SECURITY.md # TLS, Caddy, Sanctum, SQLite WAL backup guide
 ├── postman/
 │   ├── Zylu_Employee_Management.postman_collection.json   # All 13 backend API requests
@@ -46,6 +66,16 @@ zylu/
 ├── zylu_backend/               # Laravel 13 + Sanctum + Larastan max + Pint + Pest (100%)
 └── zylu_frontend/              # Flutter 3.50 + GetX + offline-first SQLite + 5 languages
 ```
+
+## Servers, Hosting, Database & Security Summary
+
+| Layer | Implementation |
+| --- | --- |
+| **Cloud Server / Hosting** | **Render Web Service** (`zylu-backend`, Docker `Dockerfile.render`, Free plan, Singapore region, Blueprint `render.yaml`, auto-deploy from `main`) · Self-hosted VPS stack also included (`Dockerfile`, `docker-compose.yml`, `Caddyfile` Let's Encrypt TLS 1.3) |
+| **Live API & Health** | `https://zylu-backend.onrender.com/api/v1` · Health: `https://zylu-backend.onrender.com/api/v1/health` |
+| **Databases** | **Backend:** SQLite 3 (WAL mode, FK ON, busy timeout `5000ms`, PostgreSQL-ready migrations, deterministic `EmployeeSeeder` with 25 live + 1 trashed `ZYL-TR01`) · **Frontend:** Offline-first `sqflite` local DB + outbox queue |
+| **Authentication & Security** | Laravel Sanctum bearer tokens stored in `flutter_secure_storage` (Keychain/Keystore), `SecurityHeadersMiddleware` (`HSTS`, `nosniff`, `DENY`), CORS whitelist, rate limits (`5/min` auth, `60/min` API), strict `.trim()` validation, UUIDv4 primary keys, optional TLS pinning (`SSL_PIN_SHA256`) |
+| **Cold-Start Resilience** | Render free tier sleeps when idle (~50s wake-up); Flutter uses `75s`/`90s` timeouts, silent startup `/health` warm-up, friendly retry messages, and full offline-first continuity |
 
 ## Quick Start
 
