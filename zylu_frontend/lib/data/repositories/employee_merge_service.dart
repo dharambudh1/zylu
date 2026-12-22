@@ -15,22 +15,19 @@ class EmployeeMergeService {
     required List<Employee> remoteItems,
     required LocalEmployeeDao dao,
   }) async {
-    var changed = 0;
+    final toUpsert = <Employee>[];
     for (final remote in remoteItems) {
       final local = await dao.getById(remote.id);
-      if (local == null) {
-        await dao.upsert(_markSynced(remote));
-        changed++;
-        continue;
-      }
-
-      if (resolver.resolve(local: local, remote: remote) ==
-          MergeDecision.acceptRemote) {
-        await dao.upsert(_markSynced(remote));
-        changed++;
+      if (local == null ||
+          resolver.resolve(local: local, remote: remote) ==
+              MergeDecision.acceptRemote) {
+        toUpsert.add(_markSynced(remote));
       }
     }
-    return changed;
+    if (toUpsert.isNotEmpty) {
+      await dao.upsertAll(toUpsert);
+    }
+    return toUpsert.length;
   }
 
   Employee _markSynced(Employee remote) => remote.copyWith(

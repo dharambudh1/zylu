@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../../core/network/api_error.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../core/network/network_mode.dart';
 import '../../data/repositories/employee_repository_impl.dart';
@@ -27,6 +28,7 @@ class SyncController extends GetxController {
   final RxBool isSyncing = false.obs;
   final RxBool sessionExpired = false.obs;
   final RxInt pendingCount = 0.obs;
+  final RxString lastSyncError = ''.obs;
 
   StreamSubscription<bool>? _netSub;
   StreamSubscription<int>? _repoSub;
@@ -105,11 +107,14 @@ class SyncController extends GetxController {
         try {
           await _repo.syncPending(force: shouldForce);
           await _repo.pullAndMerge();
+          lastSyncError.value = '';
           if (networkMode.value != NetworkMode.offline) {
             isOnline.value = true;
           }
-        } catch (_) {
-          // Offline/transient errors remain safely queued for retry backoff.
+        } on ApiException catch (error) {
+          lastSyncError.value = error.message;
+        } catch (error) {
+          lastSyncError.value = error.toString();
         }
         shouldForce = true;
       } while (_pendingForcedSync);

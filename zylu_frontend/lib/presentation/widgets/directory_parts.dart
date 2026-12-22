@@ -6,6 +6,7 @@ import '../../domain/entities/employee.dart';
 import '../controllers/directory_controller.dart';
 import '../controllers/sync_controller.dart';
 import '../routes/app_routes.dart';
+import 'directory_state_view.dart';
 import 'employee_card.dart';
 
 /// Clean minimalist section header with plain-language title and helper hint.
@@ -160,11 +161,11 @@ class DirectoryListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Center(
-          child: Text((isTrash ? TrKeys.noTrash : TrKeys.noEmployees).tr),
-        ),
+      return DirectoryStateView(
+        isLoading: sync.isSyncing.value || dir.isLoading.value,
+        errorMessage: sync.lastSyncError.value,
+        isTrash: isTrash,
+        onRetry: () => sync.syncNow(force: true),
       );
     }
     return Column(

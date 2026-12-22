@@ -18,11 +18,16 @@ class AutoSyncStatusPill extends StatelessWidget {
       final syncing = sync.isSyncing.value;
       final online = sync.isOnline.value;
       final pending = sync.pendingCount.value;
-      final color = (!online || pending > 0)
+      final hasError = sync.lastSyncError.value.isNotEmpty;
+      final color = hasError
+          ? AppColors.dangerFor(b)
+          : (!online || pending > 0)
           ? AppColors.warningFor(b)
           : AppColors.successFor(b);
       final label = syncing
           ? TrKeys.statusSyncing.tr
+          : hasError
+          ? TrKeys.statusFailed.tr
           : !online
           ? TrKeys.netOffline.tr
           : pending > 0

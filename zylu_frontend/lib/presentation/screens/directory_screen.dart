@@ -146,10 +146,24 @@ class DirectoryScreen extends StatelessWidget {
                       return DirectoryQuickTabs(controller: dir);
                     }),
                     const SizedBox(height: 12),
+                    Obx(
+                      () =>
+                          sync.lastSyncError.value.isNotEmpty &&
+                              dir.employees.isNotEmpty
+                          ? DirectoryBanner(
+                              color: AppColors.dangerFor(b),
+                              text: sync.lastSyncError.value,
+                              actionLabel: TrKeys.retry.tr,
+                              onAction: () => sync.syncNow(force: true),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     Obx(() {
                       final items = dir.employees.toList();
                       final hasMore = dir.hasMore.value;
                       final tab = dir.activeQuickTab;
+                      sync.isSyncing.value;
+                      sync.lastSyncError.value;
                       return DirectoryListBody(
                         items: items,
                         hasMore: hasMore,
