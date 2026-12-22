@@ -31,6 +31,8 @@ class SyncController extends GetxController {
   StreamSubscription<bool>? _netSub;
   StreamSubscription<int>? _repoSub;
   Timer? _autoSyncTimer;
+  Future<void>? _inFlight;
+  bool _pendingForcedSync = false;
 
   @override
   void onInit() {
@@ -84,15 +86,33 @@ class SyncController extends GetxController {
     }
   }
 
-  Future<void> syncNow({bool force = false}) async {
-    if (isSyncing.value) return;
+  Future<void> syncNow({bool force = false}) {
+    final running = _inFlight;
+    if (running != null) {
+      if (force) _pendingForcedSync = true;
+      return running;
+    }
+    final future = _runSyncLoop(force: force);
+    _inFlight = future;
+    return future;
+  }
+
+  Future<void> _runSyncLoop({required bool force}) async {
+    var shouldForce = force;
     isSyncing.value = true;
     try {
-      await _repo.syncPending(force: force);
-      await _repo.pullAndMerge();
-    } catch (_) {
-      // Offline/transient errors remain safely queued for retry backoff.
+      do {
+        _pendingForcedSync = false;
+        try {
+          await _repo.syncPending(force: shouldForce);
+          await _repo.pullAndMerge();
+        } catch (_) {
+          // Offline/transient errors remain safely queued for retry backoff.
+        }
+        shouldForce = true;
+      } while (_pendingForcedSync);
     } finally {
+      _inFlight = null;
       isSyncing.value = false;
       await refreshStatus();
     }

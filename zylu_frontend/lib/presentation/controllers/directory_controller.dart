@@ -56,7 +56,8 @@ class DirectoryController extends GetxController {
   Future<void> initialLoad() async {
     await reload();
     if (Get.isRegistered<SyncController>()) {
-      unawaited(Get.find<SyncController>().syncNow());
+      await Get.find<SyncController>().syncNow();
+      await reload();
       return;
     }
     try {
