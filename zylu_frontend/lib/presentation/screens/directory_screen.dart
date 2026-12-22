@@ -8,6 +8,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/directory_controller.dart';
 import '../controllers/sync_controller.dart';
 import '../routes/app_routes.dart';
+import '../widgets/auto_sync_status_pill.dart';
 import '../widgets/directory_parts.dart';
 import '../widgets/directory_search_field.dart';
 import '../widgets/filter_sort_sheet.dart';
@@ -30,15 +31,7 @@ class DirectoryScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(TrKeys.directory.tr),
         actions: <Widget>[
-          IconButton(
-            tooltip: TrKeys.syncNow.tr,
-            onPressed: () => sync.syncNow(force: true),
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedRefresh,
-              color: theme.colorScheme.onSurface,
-              size: 20,
-            ),
-          ),
+          AutoSyncStatusPill(sync: sync),
           IconButton(
             tooltip: TrKeys.settings.tr,
             onPressed: () => Get.toNamed<void>(AppRoutes.settings),

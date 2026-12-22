@@ -11,11 +11,15 @@ class SyncController extends GetxController {
   SyncController({
     required EmployeeRepositoryImpl repository,
     required ConnectivityService connectivityService,
+    this.autoSyncInterval = const Duration(seconds: 30),
+    this.enableAutoSync = true,
   }) : _repo = repository,
        _connectivity = connectivityService;
 
   final EmployeeRepositoryImpl _repo;
   final ConnectivityService _connectivity;
+  final Duration autoSyncInterval;
+  final bool enableAutoSync;
 
   final Rx<NetworkMode> networkMode = NetworkMode.auto.obs;
   final RxBool isOnline = true.obs;
@@ -25,6 +29,7 @@ class SyncController extends GetxController {
 
   StreamSubscription<bool>? _netSub;
   StreamSubscription<int>? _repoSub;
+  Timer? _autoSyncTimer;
 
   @override
   void onInit() {
@@ -37,6 +42,16 @@ class SyncController extends GetxController {
       }
     });
     _repoSub = _repo.watchChanges().listen((_) => unawaited(refreshStatus()));
+    if (enableAutoSync) {
+      _autoSyncTimer = Timer.periodic(autoSyncInterval, (_) {
+        if (isOnline.value &&
+            !sessionExpired.value &&
+            !isSyncing.value &&
+            networkMode.value != NetworkMode.offline) {
+          unawaited(syncNow());
+        }
+      });
+    }
   }
 
   Future<void> refreshStatus() async {
@@ -84,6 +99,7 @@ class SyncController extends GetxController {
 
   @override
   void onClose() {
+    _autoSyncTimer?.cancel();
     unawaited(_netSub?.cancel());
     unawaited(_repoSub?.cancel());
     super.onClose();
