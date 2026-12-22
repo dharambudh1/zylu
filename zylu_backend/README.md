@@ -1,58 +1,221 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Zylu Backend — Employee Management REST API (Laravel 13)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A strict, production-ready **REST API for offline-first Employee Management** built with **Laravel 13 (PHP 8.5)**, **SQLite (WAL mode)**, **Laravel Sanctum**, **dynamic exact-date tenure calculation** (never persisted in DB), **version-keyed TTL caching**, and **100% Pest line coverage**.
 
-## About Laravel
+> **Live API:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health · **Monorepo:** https://github.com/dharambudh1/zylu
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Version Information & Required Tooling
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Component | Version |
+| --- | --- |
+| **PHP** | **`^8.3`** (verified & deployed on **`8.5.14`**; Homebrew keg-only `/opt/homebrew/opt/php@8.5/bin` on macOS) |
+| **Laravel Framework** | **`^13.17`** |
+| **Auth** | `laravel/sanctum: ^4.0` (bearer tokens) |
+| **Database** | SQLite 3 (WAL mode, foreign keys ON, busy timeout `5000ms`) — PostgreSQL-ready migrations |
+| **Static Analysis** | `larastan/larastan: ^3.16` (**`level: max`**, 0 errors) |
+| **Code Style** | `laravel/pint: ^1.27` (`declare(strict_types=1);` enforced) |
+| **Testing & Coverage** | `pestphp/pest: ^4.7` + `pcov` (**18/18 tests, 168 assertions, `100.0%` line coverage**) |
+| **Hosting / Containers** | Docker (`Dockerfile.render` for Render/Railway, `Dockerfile` + `docker-compose.yml` + `Caddyfile` for VPS TLS) |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 2. How to Run
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Local Development
 
 ```bash
-composer require laravel/boost --dev
+cd zylu_backend
 
-php artisan boost:install
+# macOS (if php@8.5 is keg-only):
+export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"
+
+cp .env.example .env
+composer install
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Local API base URL: `http://127.0.0.1:8000/api/v1`
 
-## Contributing
+### Demo Seeded Credentials
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Configured via `.env` (`DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD`) — never hardcoded in controllers:
 
-## Code of Conduct
+| Field | Default Value |
+| --- | --- |
+| **Email** | `admin@zylu.local` |
+| **Password** | `Password@123` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`EmployeeSeeder` seeds **25 live + 1 soft-deleted (`ZYL-TR01`)** deterministic records with **zero Faker dependency**, including edge cases:
+- **`ZYL-0005`** — exact 5-year anniversary (`is_highlighted: false`, `tenure_tier: established`)
+- **`ZYL-0011`** — leap-year joiner `2020-02-29` (`is_highlighted: true`, `tenure_tier: veteran`)
 
-## Security Vulnerabilities
+### Cloud Deployment
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Render.com / Railway (Single Container):** Uses [`Dockerfile.render`](Dockerfile.render), [`scripts/start_cloud.sh`](scripts/start_cloud.sh), and root [`../render.yaml`](../render.yaml). Automatically creates SQLite DB, normalizes `APP_KEY` to `base64:`, runs `migrate --force --seed`, caches config/routes, and serves HTTP on `0.0.0.0:$PORT` with health check `/api/v1/health`.
+- **Self-Hosted VPS (HTTPS):** Uses [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), and [`Caddyfile`](Caddyfile) (automatic Let's Encrypt TLS 1.3 + HSTS). Backups via [`scripts/backup_sqlite.sh`](scripts/backup_sqlite.sh).
 
-## License
+### Verify Code Quality & 100% Coverage
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"
+./vendor/bin/pint --test                    # 0 style issues
+./vendor/bin/phpstan analyse --no-progress  # level: max, 0 errors
+./vendor/bin/pest --coverage --min=100      # 18/18 passed, 100.0% line coverage
+bash ../scripts/verify_all.sh --loc-only    # Every authored file <= 200 LOC
+```
+
+---
+
+## 3. How It Works — Flow Diagrams
+
+### 1. API Request, Auth, Validation & Cache Lifecycle
+
+```mermaid
+flowchart TD
+    R["Client HTTP Request (/api/v1/...)"] --> H["SecurityHeadersMiddleware + CORS"]
+    H --> RL{"Rate Limit OK? (60/min API · 5/min Auth)"}
+    RL -- "No" --> E429["429 Too Many Requests + Retry-After"]
+    RL -- "Yes" --> A{"Sanctum Bearer Token valid?"}
+    A -- "No (protected route)" --> E401["401 Unauthorized"]
+    A -- "Yes" --> V["FormRequest: NormalizesEmployeeInput (.trim()) + strict rules"]
+    V -- "Invalid" --> E422["422 Unprocessable Entity + field errors"]
+    V -- "Valid" --> OP{"Read or Mutation?"}
+    OP -- "Read (index / stats)" --> C{"EmployeeCacheService hit?"}
+    C -- "Yes" --> RES["EmployeeResource (compute dynamic tenure & tier)"]
+    C -- "No" --> DB["SQLite Query (WAL) -> store with versioned TTL"]
+    DB --> RES
+    OP -- "Write (store / update / delete / restore / force)" --> TX["Persist + LWW check (409 on conflict)"]
+    TX --> INV["Bump cache version key (instant invalidation)"]
+    INV --> RES
+```
+
+### 2. Dynamic Exact-Date Tenure & `>5 Year` Highlight Calculation
+
+```mermaid
+flowchart TD
+    M["Employee Model (no calculated DB columns)"] --> S{"employment_status == active?"}
+    M --> END["end_date = relieving_date ?? today (Asia/Kolkata)"]
+    END --> DIFF["Exact calendar diff (years, months, days) · leap-year safe"]
+    DIFF --> S
+    S -- "No" --> F["is_highlighted = false"]
+    S -- "Yes" --> CMP{"joining_date < today.subYearsNoOverflow(5)?"}
+    CMP -- "No (exact 5y or less)" --> F
+    CMP -- "Yes (strictly > 5y)" --> T["is_highlighted = true"]
+    T --> TIER{"Tier by years/months/days"}
+    TIER -- ">5y to 8y" --> V["veteran"]
+    TIER -- ">8y to 12y" --> P["pillar"]
+    TIER -- ">12y" --> L["legend"]
+```
+
+### 3. Version-Keyed TTL Caching Strategy
+
+```mermaid
+flowchart LR
+    K["Key: employees:v{version}:{sha256(params)}"] --> GET{"Cache Hit?"}
+    GET -- "Yes" --> RET["Return cached payload"]
+    GET -- "No (miss / TTL expired)" --> Q["Run Eloquent query & compute resource"]
+    Q --> PUT["Cache::put(key, data, ttl)"]
+    PUT --> RET
+    W["Any mutation (store/update/destroy/restore/force)"] --> BUMP["Increment version counter"]
+    BUMP --> NEXT["All stale keys naturally bypassed on next read"]
+```
+
+---
+
+## 4. REST API Endpoints (`/api/v1`)
+
+| Method | Endpoint | Auth | Purpose |
+| --- | --- | :---: | --- |
+| `GET` | `/health` | Public | Health check (`ok`, timestamp, DB check) |
+| `POST` | `/auth/login` | Public (`5/min`) | Issue Sanctum bearer token |
+| `GET` | `/auth/me` | Sanctum | Authenticated user profile |
+| `POST` | `/auth/logout` | Sanctum | Revoke current access token |
+| `GET` | `/employees/stats` | Sanctum | KPI totals, active, highlighted, trashed, tiers, departments |
+| `GET` | `/employees` | Sanctum | Paginated list + `search`, `status`, `type`, `work_mode`, `department`, `highlighted`, `tier`, `trashed`, `sort_by`, `sort_dir`, `updated_since` |
+| `POST` | `/employees` | Sanctum | Create employee (idempotent UUIDv4 retry supported) |
+| `GET` | `/employees/{id}` | Sanctum | Fetch single employee (supports soft-deleted lookup) |
+| `PUT/PATCH` | `/employees/{id}` | Sanctum | Update employee (strict validation & `.trim()`) |
+| `DELETE` | `/employees/{id}` | Sanctum | Soft delete (`deleted_at` tombstone) |
+| `POST` | `/employees/{id}/restore` | Sanctum | Restore soft-deleted employee |
+| `DELETE` | `/employees/{id}/force` | Sanctum | Permanently delete employee |
+
+---
+
+## 5. Architecture & Folder Structure
+
+Every authored PHP file under `app/`, `database/`, `routes/`, and `tests/` enforces `declare(strict_types=1);` and is **`<= 200 LOC`**.
+
+```text
+zylu_backend/
+├── app/
+│   ├── DTOs/             # EmployeeFilterParams, TenureResult
+│   ├── Enums/            # EmploymentStatus, EmploymentType, TenureTier, WorkMode
+│   ├── Http/
+│   │   ├── Controllers/Api/V1/  # Auth, Employee, EmployeeLifecycle, Health
+│   │   ├── Middleware/          # SecurityHeadersMiddleware
+│   │   ├── Requests/            # Login, List, Store, Update + NormalizesEmployeeInput
+│   │   └── Resources/           # EmployeeResource (dynamic tenure), UserResource
+│   ├── Models/           # Employee (UUIDv4, SoftDeletes), User (Sanctum)
+│   ├── Providers/        # AppServiceProvider (rate limiters, SQLite WAL pragmas)
+│   └── Services/         # TenureCalculator, EmployeeCacheService, EmployeeQueryBuilder,
+│                         # EmployeeService, EmployeeStatsService
+├── config/               # cors.php, sanctum.php, zylu.php
+├── database/
+│   ├── factories/        # EmployeeFactory, UserFactory (dev/test only)
+│   ├── migrations/       # DB-agnostic schema (SQLite / PostgreSQL ready)
+│   └── seeders/          # DatabaseSeeder, EmployeeSeeder (Faker-free production seed)
+├── routes/api.php        # Versioned /api/v1 routes
+├── scripts/
+│   ├── start_cloud.sh    # Render/Railway entrypoint (DB init, APP_KEY, migrate, seed)
+│   └── backup_sqlite.sh  # Atomic live SQLite .backup script (14-day retention)
+├── Dockerfile            # PHP 8.5 FPM (for docker-compose + Caddy)
+├── Dockerfile.render     # PHP 8.5 single-container HTTP server ($PORT)
+├── docker-compose.yml    # App + Caddy TLS reverse proxy stack
+└── Caddyfile             # Automatic HTTPS (Let's Encrypt) + HSTS
+```
+
+---
+
+## 6. Data Model & Calculated Fields
+
+### Stored Columns (`employees`)
+- **Identity:** `id` (UUIDv4 PK), `employee_code` (unique string), `photo_url` (optional URL)
+- **Profile:** `first_name`, `last_name`, `email` (unique), `phone_number` (optional), `designation`, `department`
+- **Experience & Dates:** `total_experience_months`, `relevant_experience_months`, `joining_date`, `resignation_date` (optional), `relieving_date` (optional)
+- **Employment:** `employment_status` (enum), `employment_type` (enum), `work_location` (optional), `work_mode` (enum, optional), `notes` (optional)
+- **Sync & Timestamps:** `client_updated_at`, `created_at`, `updated_at`, `deleted_at` (soft delete)
+
+### Dynamically Calculated Fields (Never Stored in DB)
+- **`experience_in_current_company_months`** — exact month span (`relieving_date ?? today` minus `joining_date`)
+- **`tenure_years`, `tenure_months`, `tenure_days`** — exact calendar breakdown (leap-year safe)
+- **`is_highlighted`** — `true` iff `employment_status == active` **AND** exact tenure is strictly `> 5 years` (`5y 0m 0d` is `false`)
+- **`tenure_tier`** — `none`, `rising`, `established`, `veteran` (`>5–8y`), `pillar` (`>8–12y`), `legend` (`>12y`)
+
+---
+
+## 7. Security & Reliability Specifications
+
+- **Sanctum Bearer Auth** with configurable expiration (`SANCTUM_EXPIRATION`).
+- **Security Headers Middleware:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security` (HTTPS).
+- **CORS Whitelist:** Driven by `CORS_ALLOWED_ORIGINS`; exposes `Retry-After`.
+- **Rate Limiting:** `60 req/min` on API routes, `5 req/min` on `/auth/login`.
+- **Input Hygiene:** `NormalizesEmployeeInput` trims every string field before validation; `$fillable` allowlists protect against mass assignment; UUIDv4 keys prevent sequential ID enumeration.
+- **SQLite Reliability:** `PRAGMA journal_mode=WAL;`, `PRAGMA foreign_keys=ON;`, `PRAGMA busy_timeout=5000;`.
+- **Secrets Hygiene:** `.env` and `*.sqlite*` are gitignored; credentials come solely from environment variables.
+
+---
+
+## 8. Test Suite (`18/18 Passing · 168 Assertions · 100.0% Coverage`)
+
+| Test Area | What It Verifies |
+| --- | --- |
+| **TenureCalculator (Unit)** | Exact 5-year anniversary (`false`), 5y+1d (`true`), leap-year Feb 29, relieving date, future joining date, all 6 tiers |
+| **Auth API (Feature)** | Login success/failure, `/auth/me`, `/auth/logout`, rate limiting, `401` on protected routes |
+| **Employee CRUD & Lifecycle (Feature)** | Create, idempotent UUID retry, read, update, validation (`422`), `.trim()` normalization, soft delete, restore, force delete |
+| **Filter, Sort & Pagination (Feature)** | Search, status/type/work_mode/department facets, `highlighted`, `tier`, `trashed`, `sort_by`, `per_page`, `updated_since` delta sync |
+| **Services & Edge Cases** | `EmployeeCacheService` hit/miss/invalidation, `EmployeeStatsService`, SQLite WAL pragmas, security headers |
