@@ -5,7 +5,6 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/l10n/tr_keys.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../controllers/auth_controller.dart';
 
 /// Sanctum sign-in screen styled with the ionio.ai ink/gold capsule palette.
@@ -87,10 +86,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
-                            textAlignVertical: TextAlignVertical.center,
-                            style: AppTextStyles.inputText,
-                            strutStyle: AppTextStyles.inputStrut,
-                            cursorHeight: AppTextStyles.inputCursorHeight,
                             decoration: InputDecoration(
                               labelText: TrKeys.email.tr,
                               prefixIcon: Center(
@@ -107,10 +102,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: _passwordCtrl,
                             obscureText: _obscure,
-                            textAlignVertical: TextAlignVertical.center,
-                            style: AppTextStyles.inputText,
-                            strutStyle: AppTextStyles.inputStrut,
-                            cursorHeight: AppTextStyles.inputCursorHeight,
                             decoration: InputDecoration(
                               labelText: TrKeys.password.tr,
                               prefixIcon: Center(

@@ -50,10 +50,18 @@ class DirectorySectionHeader extends StatelessWidget {
 
 /// Alert banner shown above the directory for offline or expired-session states.
 class DirectoryBanner extends StatelessWidget {
-  const DirectoryBanner({required this.color, required this.text, super.key});
+  const DirectoryBanner({
+    required this.color,
+    required this.text,
+    this.actionLabel,
+    this.onAction,
+    super.key,
+  });
 
   final Color color;
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -65,9 +73,35 @@ class DirectoryBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: color.withValues(alpha: 0.4)),
     ),
-    child: Text(
-      text,
-      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+    child: Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null) ...<Widget>[
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: color,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              actionLabel!,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ],
     ),
   );
 }

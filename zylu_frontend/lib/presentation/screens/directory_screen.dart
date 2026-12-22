@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/l10n/tr_keys.dart';
 import '../../core/theme/app_colors.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/directory_controller.dart';
 import '../controllers/sync_controller.dart';
 import '../routes/app_routes.dart';
@@ -81,6 +82,9 @@ class DirectoryScreen extends StatelessWidget {
                           ? DirectoryBanner(
                               color: AppColors.dangerFor(b),
                               text: TrKeys.sessionExpired.tr,
+                              actionLabel: TrKeys.login.tr,
+                              onAction: () =>
+                                  Get.find<AuthController>().signOut(),
                             )
                           : const SizedBox.shrink(),
                     ),

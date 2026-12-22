@@ -5,6 +5,7 @@ import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/employee_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../routes/app_routes.dart';
+import 'sync_controller.dart';
 
 /// Manages Sanctum authentication and offline-safe session lifecycle.
 class AuthController extends GetxController {
@@ -41,6 +42,9 @@ class AuthController extends GetxController {
       final user = await _login(email: email, password: password);
       currentUser.value = user;
       _employeeRepo.clearSessionExpiredFlag();
+      if (Get.isRegistered<SyncController>()) {
+        Get.find<SyncController>().sessionExpired.value = false;
+      }
       if (navigate) {
         await Get.offAllNamed<void>(AppRoutes.directory);
         // Trigger an immediate pull & flush right after authentication.
@@ -62,6 +66,10 @@ class AuthController extends GetxController {
 
   Future<void> signOut({bool navigate = true}) async {
     await _logout();
+    _employeeRepo.clearSessionExpiredFlag();
+    if (Get.isRegistered<SyncController>()) {
+      Get.find<SyncController>().sessionExpired.value = false;
+    }
     currentUser.value = null;
     if (navigate) {
       await Get.offAllNamed<void>(AppRoutes.login);

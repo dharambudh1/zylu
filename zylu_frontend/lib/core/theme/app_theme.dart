@@ -96,44 +96,15 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        isDense: true,
-        alignLabelWithHint: true,
-        constraints: const BoxConstraints(minHeight: 48),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 17,
-        ),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 44,
-          minHeight: 48,
-        ),
-        suffixIconConstraints: const BoxConstraints(
-          minWidth: 44,
-          minHeight: 48,
-        ),
+        contentPadding: const EdgeInsets.all(14),
         border: outline,
         enabledBorder: outline,
         focusedBorder: outline.copyWith(
-          borderSide: BorderSide(color: primary, width: 1.4),
+          borderSide: BorderSide(color: primary, width: 1.5),
         ),
         errorBorder: outline.copyWith(borderSide: BorderSide(color: error)),
-        hintStyle: TextStyle(
-          color: textMuted,
-          fontSize: 14,
-          height: 1.0,
-          leadingDistribution: TextLeadingDistribution.even,
-        ),
-        labelStyle: TextStyle(
-          color: textSecondary,
-          fontSize: 14,
-          height: 1.0,
-          leadingDistribution: TextLeadingDistribution.even,
-        ),
-        floatingLabelStyle: TextStyle(
-          color: textPrimary,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-        ),
+        hintStyle: TextStyle(color: textMuted, fontSize: 14),
+        labelStyle: TextStyle(color: textSecondary, fontSize: 14),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: surface,

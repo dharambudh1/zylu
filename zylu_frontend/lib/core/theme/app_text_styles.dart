@@ -17,21 +17,6 @@ class AppTextStyles {
     'Noto Sans Kannada',
   ];
 
-  static const TextStyle inputText = TextStyle(
-    fontSize: 14,
-    height: 1.0,
-    leadingDistribution: TextLeadingDistribution.even,
-  );
-
-  static const StrutStyle inputStrut = StrutStyle(
-    fontSize: 14,
-    height: 1.0,
-    forceStrutHeight: true,
-    leadingDistribution: TextLeadingDistribution.even,
-  );
-
-  static const double inputCursorHeight = 14;
-
   static TextStyle brandTitle(Color color) => TextStyle(
     color: color,
     fontSize: 22,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/l10n/tr_keys.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../domain/entities/employee_enums.dart';
 import '../controllers/employee_form_controller.dart';
@@ -29,12 +28,11 @@ class EmployeeFormField extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Obx(
-      () => TextField(
+      () => TextFormField(
         controller: controller,
-        textAlignVertical: TextAlignVertical.center,
-        style: AppTextStyles.inputText,
-        strutStyle: AppTextStyles.inputStrut,
-        cursorHeight: AppTextStyles.inputCursorHeight,
+        textCapitalization: isNumber
+            ? TextCapitalization.none
+            : TextCapitalization.words,
         keyboardType: isNumber ? TextInputType.number : TextInputType.text,
         decoration: InputDecoration(
           labelText: label,
