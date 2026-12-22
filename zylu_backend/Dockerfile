@@ -1,7 +1,7 @@
 FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache sqlite sqlite-dev libzip-dev icu-dev oniguruma-dev \
-    && docker-php-ext-install pdo_sqlite opcache intl bcmath \
+    && docker-php-ext-install pdo_sqlite intl bcmath \
     && rm -rf /var/cache/apk/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
