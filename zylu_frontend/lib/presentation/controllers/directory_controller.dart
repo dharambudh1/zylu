@@ -9,6 +9,7 @@ import '../../domain/entities/employee_filter.dart';
 import '../../domain/entities/employee_stats.dart';
 import '../../domain/repositories/employee_repository.dart';
 import '../../domain/usecases/employee_usecases.dart';
+import 'auth_controller.dart';
 import 'sync_controller.dart';
 
 /// Drives the employee directory with debounced search, filters, sorting,
@@ -55,6 +56,10 @@ class DirectoryController extends GetxController {
 
   Future<void> initialLoad() async {
     await reload();
+    final hasUser =
+        !Get.isRegistered<AuthController>() ||
+        Get.find<AuthController>().currentUser.value != null;
+    if (!hasUser) return;
     if (Get.isRegistered<SyncController>()) {
       await Get.find<SyncController>().syncNow();
       await reload();

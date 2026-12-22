@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../core/network/api_error.dart';
@@ -43,13 +45,16 @@ class AuthController extends GetxController {
       currentUser.value = user;
       _employeeRepo.clearSessionExpiredFlag();
       if (Get.isRegistered<SyncController>()) {
-        Get.find<SyncController>().sessionExpired.value = false;
+        final sync = Get.find<SyncController>();
+        sync.sessionExpired.value = false;
+        sync.lastSyncError.value = '';
       }
       if (navigate) {
-        await Get.offAllNamed<void>(AppRoutes.directory);
-        // Trigger an immediate single-flight auto-sync right after login.
+        // Do NOT await Get.offAllNamed — its Future only completes when the
+        // destination route is popped, which previously blocked post-login sync.
+        unawaited(Get.offAllNamed<void>(AppRoutes.directory));
         if (Get.isRegistered<SyncController>()) {
-          await Get.find<SyncController>().syncNow(force: true);
+          unawaited(Get.find<SyncController>().syncNow(force: true));
         } else {
           try {
             await _employeeRepo.syncPending();
@@ -72,7 +77,9 @@ class AuthController extends GetxController {
     await _logout();
     _employeeRepo.clearSessionExpiredFlag();
     if (Get.isRegistered<SyncController>()) {
-      Get.find<SyncController>().sessionExpired.value = false;
+      final sync = Get.find<SyncController>();
+      sync.sessionExpired.value = false;
+      sync.lastSyncError.value = '';
     }
     currentUser.value = null;
     if (navigate) {

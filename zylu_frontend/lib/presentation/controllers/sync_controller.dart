@@ -88,6 +88,10 @@ class SyncController extends GetxController {
   }
 
   Future<void> syncNow({bool force = false}) {
+    final hasUser =
+        !Get.isRegistered<AuthController>() ||
+        Get.find<AuthController>().currentUser.value != null;
+    if (!hasUser) return Future<void>.value();
     final running = _inFlight;
     if (running != null) {
       if (force) _pendingForcedSync = true;
