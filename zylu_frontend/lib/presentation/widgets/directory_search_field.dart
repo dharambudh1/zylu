@@ -32,6 +32,7 @@ class _DirectorySearchFieldState extends State<DirectorySearchField> {
 
     return TextField(
       controller: _controller,
+      textAlignVertical: TextAlignVertical.center,
       onChanged: (value) {
         setState(() {});
         widget.onChanged(value);
@@ -39,13 +40,15 @@ class _DirectorySearchFieldState extends State<DirectorySearchField> {
       decoration: InputDecoration(
         hintText: widget.hintText,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
+        constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 40,
-          minHeight: 40,
+          minHeight: 48,
+        ),
+        suffixIconConstraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 48,
         ),
         prefixIcon: Center(
           widthFactor: 1,
