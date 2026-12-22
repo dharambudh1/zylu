@@ -137,16 +137,23 @@ Import all 13 backend API requests (covering `Health`, `Auth`, and full `Employe
 
 > **Transparency Notes:** Never save bearer tokens in a **Public** Postman Workspace. `POST /auth/login` is rate-limited to `5 req/min` (`60 req/min` for other API routes), `PATCH` requires full-resource fields matching `PUT`, and Render's free-tier SQLite DB resets to the seeded 25 live + 1 trashed (`ZYL-TR01`) records on redeploy/restart. Full details in [zylu_backend/README.md](zylu_backend/README.md#postman-collection-all-backend-apis).
 
-## Key Features
+## Features & Specifications
 
-- **Full CRUD + Soft Delete + Trash + Restore + Force Delete** with server & offline pagination.
-- **Exact-date 5-year Green Highlight + Trophy Tiers**:
-  - Active employees strictly `> 5 years` (exact 5th anniversary & Feb 29 leap-year safe) highlight in **Emerald green**.
-  - Tiers: **Veteran** (`>5–8y`, Emerald/Bronze trophy), **Pillar** (`>8–12y`, Silver trophy), **Legend** (`>12y`, Ionio Gold `#D4AF37` trophy).
-- **Offline-First Sync Engine**: SQLite local source of truth, outbox mutations, smart error classification (`429 Retry-After`, `422` stop, `409` LWW merge, `401` pause without data loss), exponential backoff + jitter, `AppLifecycleState.resumed` flush, and **Auto / Online / Offline / Flaky** network simulator.
-- **Multi-Theme & 5 Indian Languages**: System / Light / Dark + **English, Hindi (हिन्दी), Telugu (తెలుగు), Tamil (தமிழ்), Kannada (ಕನ್ನಡ)**.
-- **Design**: `ionio.ai`-inspired ink/gold palette and **Hugeicons** throughout.
-- **Clean Architecture & Strict Limits**: Every authored source file is `<= 200 LOC`.
+| Category | Feature / Specification |
+| --- | --- |
+| **Core CRUD & Lifecycle** | View, Add, Edit (all fields including **Joining / Resignation / Relieving Dates** & **Work Mode**), Soft Delete, Trash view, Restore, and Permanent Force Delete (`204 No Content`) |
+| **5+ Year Highlight & Trophy Tiers** | Exact-date calendar comparison (never stored in DB, leap-year Feb 29 safe). Active employees strictly `> 5y` highlight in **Emerald green** (exact `5y 0m 0d` is **not** highlighted). Tiers: **Veteran** (`>5–8y`), **Pillar** (`>8–12y`), **Legend** (`>12y`, Gold `#D4AF37` trophy) |
+| **Search, Filter, Sort & Pagination** | Debounced search (name, code, role, email), quick filter chips (`All`, `5+ Years`, `Active`, `Trash`), multi-facet filter sheet (`status`, `type`, `work_mode`, `department`, `sort_by`, `sort_dir`), server + offline pagination (`Load More`), and delta sync (`updated_since`) |
+| **Offline-First & Auto-Sync** | Local SQLite (`sqflite`) source of truth + outbox queue; **automatic single-flight sync** on login, cold start, app resume (`2s` debounce), reconnect, and `30s` polling; **Auto / Online / Offline / Flaky** network simulator |
+| **Smart Retries & Conflicts** | Exponential backoff + jitter, honors `429 Retry-After`, stops non-retryable `422`, merges `409` via LWW + tombstone tie-break, pauses `401` without losing offline mutations |
+| **Validation & Parsing** | Strict client + server validation, `.trim()` normalization before validate/send/receive, safe `fromJson`/`toJson` parsers, idempotent UUIDv4 creates |
+| **Performance & Caching** | Flutter `compute()` isolate JSON decoding, in-memory `TtlCache` (TTL expiration, hit/miss, invalidation), Laravel version-keyed `EmployeeCacheService` (`employees:v{version}:{sha256}`), subtle `Hero`/`AnimatedContainer`/`TweenAnimationBuilder` motion |
+| **Multi-Theme & 5 Indian Languages** | Live persisted **System / Light / Dark** themes + **English (`en_IN`)**, **Hindi (`hi_IN`)**, **Telugu (`te_IN`)**, **Tamil (`ta_IN`)**, **Kannada (`kn_IN`)** |
+| **Design & Platform UX** | `ionio.ai`-inspired minimalist ink/gold palette + **Hugeicons**; floating pill CTAs; locked `48px` centered search field; Android `edgeToEdge` (Gesture / 2-button / 3-button nav); iOS explicit back button + `Transition.cupertino`; global tap-outside keyboard dismissal |
+| **Hosting, DB & Cold-Start Resilience** | Live **Render** Docker deployment (`Dockerfile.render`, `render.yaml`, auto-deploy from `main`), VPS HTTPS stack (`Dockerfile`, `docker-compose.yml`, `Caddyfile`), SQLite WAL (PostgreSQL-ready migrations), `75s`/`90s` timeouts + silent `/health` warm-up + friendly errors for Render ~50s free-tier cold starts |
+| **Security** | Laravel Sanctum bearer tokens stored in `flutter_secure_storage` (Keychain/Keystore), `SecurityHeadersMiddleware` (`HSTS`, `nosniff`, `DENY`), CORS whitelist, rate limiting (`5/min` auth, `60/min` API), UUIDv4 keys, optional TLS pinning (`SSL_PIN_SHA256`) |
+| **Testing & Code Quality** | Strict `<= 200 LOC` per authored file, **0 errors / 0 warnings / 0 infos** (`flutter analyze`, Larastan `level: max`, Pint `--test`), **26/26** Flutter tests, **18/18** Pest tests (**168 assertions, `100.0%` line coverage**) |
+| **API & Developer Tooling** | Full **Postman Collection v2.1** (all 13 requests) + **Production & Local environments** + live Render & Postman screenshots + initial **Implementation Plan** & **Walkthrough** artifacts |
 
 ## Verify Quality Gates
 
