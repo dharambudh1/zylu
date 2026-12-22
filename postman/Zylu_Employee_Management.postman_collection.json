@@ -1,0 +1,227 @@
+{
+  "info": {
+    "_postman_id": "zylu-employee-management-v1",
+    "name": "Zylu Employee Management API",
+    "description": "Complete Postman Collection for the Zylu Employee Management Laravel 13 REST API (/api/v1). Includes Health, Sanctum Auth, Stats, Full CRUD, Filtering/Sorting/Pagination, Delta Sync, Soft Delete, Restore, and Permanent Force Delete.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://zylu-backend.onrender.com/api/v1", "type": "string" },
+    { "key": "admin_email", "value": "admin@zylu.local", "type": "string" },
+    { "key": "admin_password", "value": "Password@123", "type": "string" },
+    { "key": "auth_token", "value": "", "type": "string" },
+    { "key": "employee_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] },
+            "description": "Public health check. Returns API status, SQLite DB status, and UTC timestamp."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Auto-saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.token) { pm.collectionVariables.set('auth_token', json.token); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "description": "Authenticates via Laravel Sanctum (rate-limited: 5 req/min) and auto-saves {{auth_token}}."
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] },
+            "description": "Returns the currently authenticated user profile."
+          }
+        },
+        {
+          "name": "Logout (Revoke Token)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] },
+            "description": "Revokes the active Sanctum bearer token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }] },
+      "item": [
+        {
+          "name": "Get Stats (KPIs & Tiers)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/employees/stats", "host": ["{{base_url}}"], "path": ["employees", "stats"] },
+            "description": "Returns total, active, highlighted (>5y active), trashed counts, tenure tiers, and departments."
+          }
+        },
+        {
+          "name": "List Employees (All / Filter / Sort / Paginate)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/employees?per_page=100&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["employees"],
+              "query": [
+                { "key": "per_page", "value": "100" },
+                { "key": "page", "value": "1" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "status", "value": "active", "disabled": true },
+                { "key": "type", "value": "full_time", "disabled": true },
+                { "key": "work_mode", "value": "hybrid", "disabled": true },
+                { "key": "department", "value": "Engineering", "disabled": true },
+                { "key": "highlighted", "value": "true", "disabled": true },
+                { "key": "tier", "value": "veteran", "disabled": true },
+                { "key": "trashed", "value": "only", "disabled": true },
+                { "key": "sort_by", "value": "first_name", "disabled": true },
+                { "key": "sort_dir", "value": "asc", "disabled": true },
+                { "key": "updated_since", "value": "2020-01-01T00:00:00Z", "disabled": true }
+              ]
+            },
+            "description": "Paginated employee list with optional search, facet filters, exact >5y highlight filter, tier filter, trash mode, sorting, and delta sync (updated_since)."
+          }
+        },
+        {
+          "name": "Create Employee (Auto-saves employee_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.id) { pm.collectionVariables.set('employee_id', json.data.id); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"ZYL-9001\",\n  \"first_name\": \"Aarav\",\n  \"last_name\": \"Patel\",\n  \"email\": \"aarav.patel@zylu.local\",\n  \"phone_number\": \"+919876543210\",\n  \"designation\": \"Senior Engineer\",\n  \"department\": \"Engineering\",\n  \"total_experience_months\": 96,\n  \"relevant_experience_months\": 84,\n  \"joining_date\": \"2019-06-15\",\n  \"resignation_date\": null,\n  \"relieving_date\": null,\n  \"employment_status\": \"active\",\n  \"employment_type\": \"full_time\",\n  \"work_location\": \"Bengaluru\",\n  \"work_mode\": \"hybrid\",\n  \"photo_url\": null,\n  \"notes\": \"Created via Postman collection.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/employees", "host": ["{{base_url}}"], "path": ["employees"] },
+            "description": "Creates a new employee (strict .trim() validation). Supports idempotent UUIDv4 retries by supplying `id`. Auto-saves {{employee_id}}."
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}"] },
+            "description": "Fetches a single employee record (including dynamically calculated tenure & is_highlighted)."
+          }
+        },
+        {
+          "name": "Update Employee (PUT Full Resource)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"ZYL-9001\",\n  \"first_name\": \"Aarav\",\n  \"last_name\": \"Patel\",\n  \"email\": \"aarav.patel@zylu.local\",\n  \"phone_number\": \"+919876543210\",\n  \"designation\": \"Staff Engineer\",\n  \"department\": \"Engineering\",\n  \"total_experience_months\": 102,\n  \"relevant_experience_months\": 90,\n  \"joining_date\": \"2019-06-15\",\n  \"resignation_date\": null,\n  \"relieving_date\": null,\n  \"employment_status\": \"active\",\n  \"employment_type\": \"full_time\",\n  \"work_location\": \"Hyderabad\",\n  \"work_mode\": \"remote\",\n  \"photo_url\": null,\n  \"notes\": \"Updated via Postman PUT.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}"] },
+            "description": "Full resource update. Recomputes exact-date tenure, is_highlighted, and tenure_tier dynamically."
+          }
+        },
+        {
+          "name": "Update Employee (PATCH Alias)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"ZYL-9001\",\n  \"first_name\": \"Aarav\",\n  \"last_name\": \"Patel\",\n  \"email\": \"aarav.patel@zylu.local\",\n  \"phone_number\": \"+919876543210\",\n  \"designation\": \"Principal Engineer\",\n  \"department\": \"Engineering\",\n  \"total_experience_months\": 102,\n  \"relevant_experience_months\": 90,\n  \"joining_date\": \"2019-06-15\",\n  \"employment_status\": \"active\",\n  \"employment_type\": \"full_time\",\n  \"work_location\": \"Hyderabad\",\n  \"work_mode\": \"hybrid\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}"] },
+            "description": "PATCH shares the same strict full-resource UpdateEmployeeRequest validation as PUT."
+          }
+        },
+        {
+          "name": "Soft Delete Employee (Move to Trash)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}"] },
+            "description": "Soft-deletes an employee (sets deleted_at tombstone). View via List Employees with ?trashed=only."
+          }
+        },
+        {
+          "name": "Restore Employee from Trash",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}/restore", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}", "restore"] },
+            "description": "Restores a soft-deleted employee back to the active directory."
+          }
+        },
+        {
+          "name": "Force Delete Employee (Permanent)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/employees/{{employee_id}}/force", "host": ["{{base_url}}"], "path": ["employees", "{{employee_id}}", "force"] },
+            "description": "Permanently deletes an employee record (returns 204 No Content)."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -145,6 +145,35 @@ flowchart LR
 | `POST` | `/employees/{id}/restore` | Sanctum | Restore soft-deleted employee |
 | `DELETE` | `/employees/{id}/force` | Sanctum | Permanently delete employee |
 
+### Postman Collection (All Backend APIs)
+
+Import the pre-built **Postman Collection v2.1** and environment files from [`../postman/`](../postman/):
+
+| File | Purpose |
+| --- | --- |
+| [`Zylu_Employee_Management.postman_collection.json`](../postman/Zylu_Employee_Management.postman_collection.json) | All **13 requests** across `Health` (1), `Auth` (3), and `Employees` (9 — including separate `PUT` and `PATCH` requests) |
+| [`Zylu_Production.postman_environment.json`](../postman/Zylu_Production.postman_environment.json) | `base_url` = `https://zylu-backend.onrender.com/api/v1` |
+| [`Zylu_Local.postman_environment.json`](../postman/Zylu_Local.postman_environment.json) | `base_url` = `http://127.0.0.1:8000/api/v1` |
+
+#### Step-by-Step Quick Start
+1. Open **Postman** (Desktop or Web) → click **Import**.
+2. Drag in `Zylu_Employee_Management.postman_collection.json` and one or both environment files (`Zylu_Production` / `Zylu_Local`).
+3. Select the active environment in the top-right dropdown (**Zylu Production** or **Zylu Local**).
+4. Open **`Health → Health Check`** and click **Send** to verify the server is awake (returns `200 OK`).
+5. Open **`Auth → Login (Auto-saves token)`** and click **Send**. The post-response script automatically saves `token` into `{{auth_token}}`, which all protected requests send as `Authorization: Bearer {{auth_token}}`.
+6. Run any endpoint under **`Auth`** or **`Employees`**:
+   - **`Create Employee`** automatically saves the created record's UUID into `{{employee_id}}`.
+   - **`Get by ID`**, **`PUT`**, **`PATCH`**, **`Soft Delete`**, **`Restore`**, and **`Force Delete`** all reuse `{{employee_id}}` automatically.
+7. When finished, run **`Auth → Logout (Revoke Token)`** to revoke the Sanctum token server-side.
+
+#### Important Notes (Transparency)
+- **Public Workspaces:** Do **not** save bearer tokens or production credentials into a **Public** Postman Workspace (keep them in a Personal/Private workspace or local environment values only).
+- **Rate Limits:** `/api/v1/auth/login` is strictly limited to **`5 req/min`** (`throttle:auth`); all other protected API routes allow **`60 req/min`** (`throttle:api`). Exceeding either returns `429 Too Many Requests` with `Retry-After`.
+- **Render Free Tier Cold Start:** The live Render instance spins down after inactivity; the first request may take **`50+ seconds`** to wake up. Hit `Health → Health Check` first if needed.
+- **Full-Resource `PATCH`:** Both `PUT` and `PATCH /api/v1/employees/{id}` enforce full-resource validation via `UpdateEmployeeRequest` (by design; the Flutter client sends `PUT`).
+- **Response Shapes:** `POST /auth/login` returns a top-level `token` (not `data.token`); `GET /auth/me` returns a top-level `user` (not `data`); `DELETE /employees/{id}/force` returns `204 No Content`.
+- **Ephemeral Free-Tier DB:** On Render's free plan, the SQLite file resets to the deterministic `EmployeeSeeder` dataset (25 live + 1 soft-deleted `ZYL-TR01`) on redeploy or restart.
+
 ---
 
 ## 5. Architecture & Folder Structure

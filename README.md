@@ -30,6 +30,10 @@ zylu/
 ├── README.md                   # Quick-start guide
 ├── docs/
 │   └── HOSTING_AND_SECURITY.md # TLS, Caddy, Sanctum, SQLite WAL backup guide
+├── postman/
+│   ├── Zylu_Employee_Management.postman_collection.json   # All 13 backend API requests
+│   ├── Zylu_Production.postman_environment.json           # Live Render HTTPS base URL
+│   └── Zylu_Local.postman_environment.json                # Local Laravel dev base URL
 ├── scripts/
 │   ├── verify_all.sh           # Automated quality gate (LOC, lint, analyze, coverage)
 │   └── check_coverage.py       # Pure-Python LCOV threshold checker
@@ -78,6 +82,24 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 - **Backend (`zylu_backend`):** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
 - **Live API Base URL:** `https://zylu-backend.onrender.com/api/v1`
 - **Health Check:** https://zylu-backend.onrender.com/api/v1/health
+
+## Postman Collection (All Backend APIs)
+
+Import all 13 backend API requests (covering `Health`, `Auth`, and full `Employees` CRUD/lifecycle) plus ready-to-use environment files:
+
+- **Collection:** [Zylu_Employee_Management.postman_collection.json](postman/Zylu_Employee_Management.postman_collection.json)
+- **Production Env (`Render HTTPS`):** [Zylu_Production.postman_environment.json](postman/Zylu_Production.postman_environment.json)
+- **Local Env (`127.0.0.1:8000`):** [Zylu_Local.postman_environment.json](postman/Zylu_Local.postman_environment.json)
+
+**Quick Start:**
+1. Open Postman → **Import** → drop in the collection JSON and either (or both) environment JSONs.
+2. Select **Zylu Production** or **Zylu Local** from the environment dropdown.
+3. Run **`Health → Health Check`** (wakes Render free tier if asleep — first request can take ~50s).
+4. Run **`Auth → Login (Auto-saves token)`** — automatically stores `{{auth_token}}` for all protected routes.
+5. Run any **`Employees`** endpoint — **`Create Employee`** auto-saves `{{employee_id}}` for Get/PUT/PATCH/Soft Delete/Restore/Force Delete.
+6. Run **`Auth → Logout`** when done to revoke your token.
+
+> **Transparency Notes:** Never save bearer tokens in a **Public** Postman Workspace. `POST /auth/login` is rate-limited to `5 req/min` (`60 req/min` for other API routes), `PATCH` requires full-resource fields matching `PUT`, and Render's free-tier SQLite DB resets to the seeded 25 live + 1 trashed (`ZYL-TR01`) records on redeploy/restart. Full details in [zylu_backend/README.md](zylu_backend/README.md#postman-collection-all-backend-apis).
 
 ## Key Features
 
