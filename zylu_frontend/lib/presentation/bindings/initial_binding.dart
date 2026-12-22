@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +48,10 @@ Future<void> initAppDependencies({
     },
   );
   final remoteAuth = RemoteAuthDataSource(apiClient);
+  // Silently wake Render free-tier instance while the app initializes.
+  if (connectivityOverride == null) {
+    unawaited(apiClient.warmUp());
+  }
   final remoteEmployee = RemoteEmployeeDataSource(apiClient);
   final authRepo = AuthRepositoryImpl(
     remote: remoteAuth,

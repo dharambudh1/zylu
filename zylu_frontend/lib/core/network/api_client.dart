@@ -50,13 +50,29 @@ class ApiClient {
 
   Dio get raw => _dio;
 
+  /// Silently wakes a sleeping free-tier server (e.g. Render spin-down).
+  /// Never throws or affects auth state.
+  Future<void> warmUp() async {
+    try {
+      await _dio.get<void>('/health');
+    } catch (_) {
+      // Best-effort wake ping only; offline/cold-start retries handle errors.
+    }
+  }
+
   static ApiException mapDioError(DioException error) {
     final response = error.response;
     final statusCode = response?.statusCode;
     final data = response?.data;
     final retryAfter = response?.headers.value('retry-after');
 
-    var message = error.message ?? 'Network request failed';
+    var message = switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.sendTimeout => 'Server is waking up (may take ~50s on free tier). Retrying automatically...',
+      DioExceptionType.connectionError => 'Unable to reach server. Changes are saved offline and will sync automatically.',
+      _ => error.message ?? 'Network request failed',
+    };
     final fieldErrors = <String, String>{};
 
     if (data is Map<String, dynamic>) {

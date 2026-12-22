@@ -16,7 +16,8 @@ class AppConfig {
   /// Optional SHA-256 certificate fingerprint for TLS pinning in production.
   static String get sslPinSha256 => _envSslPin;
 
-  static const Duration connectTimeout = Duration(seconds: 10);
-  static const Duration receiveTimeout = Duration(seconds: 15);
-  static const Duration sendTimeout = Duration(seconds: 15);
+  // Generous timeouts to absorb Render free-tier cold starts (50s+).
+  static const Duration connectTimeout = Duration(seconds: 75);
+  static const Duration receiveTimeout = Duration(seconds: 90);
+  static const Duration sendTimeout = Duration(seconds: 60);
 }
