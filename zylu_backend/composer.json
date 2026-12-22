@@ -1,8 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "zylu/employee-management-backend",
+    "version": "1.0.0",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Zylu Employee Management — Laravel 13 REST API with Sanctum, SQLite WAL, and dynamic exact-date tenure calculation.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
