@@ -18,6 +18,7 @@ A strict, production-ready **REST API for offline-first Employee Management** bu
 
 | Component | Version |
 | --- | --- |
+| **API Package Version** | `1.0.0` (`zylu/employee-management-backend`) |
 | **PHP** | **`^8.3`** (verified & deployed on **`8.5.14`**; Homebrew keg-only `/opt/homebrew/opt/php@8.5/bin` on macOS) |
 | **Laravel Framework** | **`^13.17`** |
 | **Auth** | `laravel/sanctum: ^4.0` (bearer tokens) |

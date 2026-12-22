@@ -1,6 +1,6 @@
 # Zylu Employee Management
 
-Full-stack **offline-first Employee Management** application built with **Laravel 13 (PHP 8.5)** + **SQLite (WAL)** + **Sanctum** (`zylu_backend/`) and **Flutter 3.50** + **GetX** + **Clean Architecture** + **offline-first SQLite** (`zylu_frontend/`).
+Full-stack **offline-first Employee Management** application built with **Laravel 13 (`^13.17`, PHP `^8.3` / `8.5.14`)** + **SQLite (WAL)** + **Sanctum** (`zylu_backend/`, `v1.0.0`) and **Flutter `>=3.50.0` (Dart `^3.14.0`)** + **GetX** + **Clean Architecture** + **offline-first SQLite** (`zylu_frontend/`, `v1.0.0+1`).
 
 ## Phone Screenshots
 
