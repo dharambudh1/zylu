@@ -5,6 +5,12 @@ A strict, production-ready **REST API for offline-first Employee Management** bu
 > **Live API:** `https://zylu-backend.onrender.com/api/v1` · **Health:** https://zylu-backend.onrender.com/api/v1/health  
 > **Monorepo:** https://github.com/dharambudh1/zylu · **Frontend:** https://github.com/dharambudh1/zylu/tree/main/zylu_frontend · **Backend:** https://github.com/dharambudh1/zylu/tree/main/zylu_backend
 
+## Live Deployment & Postman Screenshots
+
+| Render Live Deployment (`zylu-backend`) | Postman Collection & Live API (`200 OK`) |
+| :---: | :---: |
+| <img src="../assets/screenshots/backend/render_deployment.png" width="420" alt="Render Deployment Dashboard" /> | <img src="../assets/screenshots/backend/postman_collection.png" width="420" alt="Postman Collection Live Response" /> |
+
 ---
 
 ## 1. Version Information & Required Tooling

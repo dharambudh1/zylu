@@ -16,6 +16,12 @@ Full-stack **offline-first Employee Management** application built with **Larave
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | <img src="assets/screenshots/ios/01_login.png" width="110" alt="iOS Login" /> | <img src="assets/screenshots/ios/02_dashboard.png" width="110" alt="iOS Dashboard" /> | <img src="assets/screenshots/ios/03_view_employee.png" width="110" alt="iOS View Employee" /> | <img src="assets/screenshots/ios/04_add_employee.png" width="110" alt="iOS Add Employee" /> | <img src="assets/screenshots/ios/05_edit_employee.png" width="110" alt="iOS Edit Employee" /> | <img src="assets/screenshots/ios/06_delete_employee.png" width="110" alt="iOS Delete Confirm" /> | <img src="assets/screenshots/ios/07_settings.png" width="110" alt="iOS Settings" /> |
 
+## Backend & Deployment Screenshots
+
+| Render Live Deployment (`zylu-backend`) | Postman Collection & Live API (`200 OK`) |
+| :---: | :---: |
+| <img src="assets/screenshots/backend/render_deployment.png" width="420" alt="Render Deployment Dashboard" /> | <img src="assets/screenshots/backend/postman_collection.png" width="420" alt="Postman Collection Live Response" /> |
+
 ## APK Download
 
 | Build | Download | Architectures | Notes |
