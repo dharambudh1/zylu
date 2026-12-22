@@ -36,19 +36,26 @@ Demo seeded credentials (strictly local/dev — configurable via `.env`):
 
 ### 2. Frontend (`zylu_frontend/`)
 
+By default, the app connects to the live HTTPS Render backend (`https://zylu-backend.onrender.com/api/v1`).
+
 ```bash
 cd zylu_frontend
 flutter pub get
 
-# iOS Simulator / macOS:
+# Run against live production API (default):
 flutter run
 
-# Android Emulator:
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+# Local dev override (iOS Simulator / macOS):
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 
-# Production HTTPS:
-flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1
+# Local dev override (Android Emulator):
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
+
+### Live Links
+- **GitHub Repository:** https://github.com/dharambudh1/zylu
+- **Live API Base URL:** `https://zylu-backend.onrender.com/api/v1`
+- **Health Check:** https://zylu-backend.onrender.com/api/v1/health
 
 ## Key Features
 
