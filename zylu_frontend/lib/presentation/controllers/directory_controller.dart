@@ -9,6 +9,7 @@ import '../../domain/entities/employee_filter.dart';
 import '../../domain/entities/employee_stats.dart';
 import '../../domain/repositories/employee_repository.dart';
 import '../../domain/usecases/employee_usecases.dart';
+import 'sync_controller.dart';
 
 /// Drives the employee directory with debounced search, filters, sorting,
 /// pagination, trash toggle, KPI stats, and reactive offline-first updates.
@@ -54,6 +55,10 @@ class DirectoryController extends GetxController {
 
   Future<void> initialLoad() async {
     await reload();
+    if (Get.isRegistered<SyncController>()) {
+      unawaited(Get.find<SyncController>().syncNow());
+      return;
+    }
     try {
       await _repo.pullAndMerge();
       await reload();

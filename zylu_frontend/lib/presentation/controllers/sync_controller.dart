@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../core/network/network_mode.dart';
 import '../../data/repositories/employee_repository_impl.dart';
+import 'auth_controller.dart';
 
 /// Tracks connectivity, network simulation mode, sync queue count, and expiry.
 class SyncController extends GetxController {
@@ -37,14 +38,24 @@ class SyncController extends GetxController {
     unawaited(refreshStatus());
     _netSub = _connectivity.onConnectivityChanged().listen((online) {
       isOnline.value = online;
-      if (online && networkMode.value == NetworkMode.auto) {
+      final hasUser =
+          !Get.isRegistered<AuthController>() ||
+          Get.find<AuthController>().currentUser.value != null;
+      if (hasUser &&
+          online &&
+          !sessionExpired.value &&
+          networkMode.value == NetworkMode.auto) {
         unawaited(syncNow());
       }
     });
     _repoSub = _repo.watchChanges().listen((_) => unawaited(refreshStatus()));
     if (enableAutoSync) {
       _autoSyncTimer = Timer.periodic(autoSyncInterval, (_) {
-        if (isOnline.value &&
+        final hasUser =
+            !Get.isRegistered<AuthController>() ||
+            Get.find<AuthController>().currentUser.value != null;
+        if (hasUser &&
+            isOnline.value &&
             !sessionExpired.value &&
             !isSyncing.value &&
             networkMode.value != NetworkMode.offline) {

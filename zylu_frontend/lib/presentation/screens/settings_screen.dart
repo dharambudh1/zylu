@@ -10,6 +10,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../controllers/sync_controller.dart';
 import '../controllers/theme_controller.dart';
+import '../widgets/auto_sync_status_pill.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/platform_back_button.dart';
 
@@ -88,16 +89,9 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Card(
               child: ListTile(
-                title: Text(TrKeys.syncNow.tr),
+                title: Text(TrKeys.statusSynced.tr),
                 subtitle: Text(AppConfig.apiBaseUrl),
-                trailing: Obx(
-                  () => Text(
-                    '${syncCtrl.pendingCount.value}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+                trailing: AutoSyncStatusPill(sync: syncCtrl),
                 onTap: () => syncCtrl.syncNow(force: true),
               ),
             ),

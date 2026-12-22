@@ -47,12 +47,16 @@ class AuthController extends GetxController {
       }
       if (navigate) {
         await Get.offAllNamed<void>(AppRoutes.directory);
-        // Trigger an immediate pull & flush right after authentication.
-        try {
-          await _employeeRepo.syncPending();
-          await _employeeRepo.pullAndMerge();
-        } catch (_) {
-          // Offline-first: cached SQLite data still renders immediately.
+        // Trigger an immediate single-flight auto-sync right after login.
+        if (Get.isRegistered<SyncController>()) {
+          await Get.find<SyncController>().syncNow(force: true);
+        } else {
+          try {
+            await _employeeRepo.syncPending();
+            await _employeeRepo.pullAndMerge();
+          } catch (_) {
+            // Offline-first: cached SQLite data still renders immediately.
+          }
         }
       }
       return true;

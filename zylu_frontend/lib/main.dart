@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,8 +33,15 @@ Future<void> main() async {
   await initAppDependencies(prefs: prefs, localDb: localDb);
   final hasSession = await Get.find<AuthController>().bootstrapSession();
   final syncCoordinator = BackgroundSyncCoordinator(
-    onResumeFlush: () => Get.find<SyncController>().syncNow(),
+    minInterval: const Duration(seconds: 2),
+    onResumeFlush: () async {
+      if (Get.find<AuthController>().currentUser.value == null) return;
+      await Get.find<SyncController>().syncNow();
+    },
   )..attach();
+  if (hasSession) {
+    unawaited(Get.find<SyncController>().syncNow());
+  }
   runApp(
     ZyluApp(
       initialRoute: hasSession ? AppRoutes.directory : AppRoutes.login,
