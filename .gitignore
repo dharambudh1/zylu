@@ -1,0 +1,38 @@
+# OS & editors
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# SQLite runtime databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+zylu_backend/database/database.sqlite*
+
+# Laravel / PHP
+zylu_backend/vendor/
+zylu_backend/storage/*.key
+zylu_backend/storage/logs/*.log
+zylu_backend/storage/framework/cache/*
+zylu_backend/storage/framework/sessions/*
+zylu_backend/storage/framework/views/*
+zylu_backend/bootstrap/cache/*.php
+zylu_backend/.phpunit.result.cache
+
+# Flutter / Dart
+zylu_frontend/.dart_tool/
+zylu_frontend/build/
+zylu_frontend/.flutter-plugins
+zylu_frontend/.flutter-plugins-dependencies
+zylu_frontend/coverage/
+zylu_frontend/ios/Pods/
+zylu_frontend/ios/.symlinks/
+zylu_frontend/macos/Pods/
+zylu_frontend/macos/.symlinks/

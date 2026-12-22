@@ -1,0 +1,91 @@
+import 'dart:async';
+
+import 'package:get/get.dart';
+
+import '../../core/network/connectivity_service.dart';
+import '../../core/network/network_mode.dart';
+import '../../data/repositories/employee_repository_impl.dart';
+
+/// Tracks connectivity, network simulation mode, sync queue count, and expiry.
+class SyncController extends GetxController {
+  SyncController({
+    required EmployeeRepositoryImpl repository,
+    required ConnectivityService connectivityService,
+  }) : _repo = repository,
+       _connectivity = connectivityService;
+
+  final EmployeeRepositoryImpl _repo;
+  final ConnectivityService _connectivity;
+
+  final Rx<NetworkMode> networkMode = NetworkMode.auto.obs;
+  final RxBool isOnline = true.obs;
+  final RxBool isSyncing = false.obs;
+  final RxBool sessionExpired = false.obs;
+  final RxInt pendingCount = 0.obs;
+
+  StreamSubscription<bool>? _netSub;
+  StreamSubscription<int>? _repoSub;
+
+  @override
+  void onInit() {
+    super.onInit();
+    unawaited(refreshStatus());
+    _netSub = _connectivity.onConnectivityChanged().listen((online) {
+      isOnline.value = online;
+      if (online && networkMode.value == NetworkMode.auto) {
+        unawaited(syncNow());
+      }
+    });
+    _repoSub = _repo.watchChanges().listen((_) => unawaited(refreshStatus()));
+  }
+
+  Future<void> refreshStatus() async {
+    pendingCount.value = await _repo.getPendingSyncCount();
+    sessionExpired.value = await _repo.isSessionExpired;
+    if (networkMode.value == NetworkMode.auto) {
+      isOnline.value = await _connectivity.hasConnection();
+    } else {
+      isOnline.value = networkMode.value != NetworkMode.offline;
+    }
+  }
+
+  Future<void> setNetworkMode(NetworkMode mode) async {
+    networkMode.value = mode;
+    _repo.setNetworkMode(mode);
+    await refreshStatus();
+    if (mode == NetworkMode.online) {
+      await syncNow(force: true);
+    }
+  }
+
+  Future<void> syncNow({bool force = false}) async {
+    if (isSyncing.value) return;
+    isSyncing.value = true;
+    try {
+      await _repo.syncPending(force: force);
+      await _repo.pullAndMerge();
+    } catch (_) {
+      // Offline/transient errors remain safely queued for retry backoff.
+    } finally {
+      isSyncing.value = false;
+      await refreshStatus();
+    }
+  }
+
+  Future<void> retrySingle(String employeeId) async {
+    isSyncing.value = true;
+    try {
+      await _repo.syncEmployee(employeeId, force: true);
+    } finally {
+      isSyncing.value = false;
+      await refreshStatus();
+    }
+  }
+
+  @override
+  void onClose() {
+    unawaited(_netSub?.cancel());
+    unawaited(_repoSub?.cancel());
+    super.onClose();
+  }
+}

@@ -1,0 +1,21 @@
+FROM php:8.5-cli-alpine
+
+RUN apk add --no-cache sqlite sqlite-dev libzip-dev icu-dev oniguruma-dev \
+    && docker-php-ext-install pdo_sqlite opcache intl bcmath \
+    && rm -rf /var/cache/apk/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --optimize-autoloader --no-scripts
+
+COPY . .
+RUN chmod +x scripts/start_cloud.sh \
+    && mkdir -p storage/logs storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache database \
+    && chown -R www-data:www-data storage bootstrap/cache database
+
+USER www-data
+ENV PORT=10000
+EXPOSE 10000
+CMD ["sh", "scripts/start_cloud.sh"]
