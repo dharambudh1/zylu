@@ -101,7 +101,7 @@ flutter build apk --release
 ```bash
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze                        # 0 errors, 0 warnings, 0 infos
-flutter test                           # 26/26 tests passing
+flutter test                           # 27/27 tests passing
 bash ../scripts/verify_all.sh --loc-only  # Every authored file <= 200 LOC
 ```
 
@@ -195,8 +195,8 @@ zylu_frontend/lib/
     ├── controllers/  # Auth, Directory, EmployeeDetail, EmployeeForm, Sync, Theme, Locale
     ├── routes/       # AppRoutes & platform transitions (Cupertino on iOS)
     ├── screens/      # Login, Directory, EmployeeDetail, EmployeeForm, Settings
-    └── widgets/      # DirectorySearchField, EmployeeCard, TenureTrophyBadge,
-                      # SyncStatusBadge, NetworkSimulatorBar, KpiStrip, FilterSortSheet
+    └── widgets/      # DirectorySearchField, DirectoryStateView, EmployeeCard, TenureTrophyBadge,
+                      # AutoSyncStatusPill, SyncStatusBadge, NetworkSimulatorBar, KpiStrip, FilterSortSheet
 ```
 
 ### Key Patterns Used
@@ -234,12 +234,12 @@ zylu_frontend/lib/
   - iOS: explicit `<` back button + `Transition.cupertino` swipe navigation.
   - Global tap-outside keyboard dismissal on non-interactive surfaces.
   - Centered `DirectorySearchField` with locked `48px` height, `textAlignVertical: TextAlignVertical.center`, and matching icon constraints so hint, text, cursor, and icons never shift on focus or clear.
-  - **Automatic Single-Flight Sync & Cold-Start Handling:** Auto-syncs on login, cold start, app resume (`2s` debounce), reconnect, and `30s` poll; `75s`/`90s` timeouts + silent `/health` warm-up handle Render free-tier spin-down seamlessly.
+  - **Automatic Single-Flight Sync & Cold-Start Handling:** Auth-guarded sync (zero pre-login `401`s), instant non-blocking post-login sync (`unawaited` route nav), single-flight coalescing, single-batch SQLite `upsertAll` merge, stale-cursor recovery on empty DB, explicit **Loading / Error (Retry) / Empty** views, `75s`/`90s` timeouts + silent `/health` warm-up for Render free-tier spin-down, and `Auto` mode never stalls on flaky `connectivity_plus` reports.
   - Uniform `24px` chip & trophy badge heights and subtle `Hero` / `TweenAnimationBuilder` / `AnimatedContainer` motion.
 
 ---
 
-## 6. Test Suite (`26/26 Passing`)
+## 6. Test Suite (`27/27 Passing`)
 
 | Test File | What It Verifies |
 | --- | --- |
@@ -251,6 +251,7 @@ zylu_frontend/lib/
 | [`test/domain/employee_tenure_calculator_test.dart`](test/domain/employee_tenure_calculator_test.dart) | Exact 5-year boundary, Feb 29 leap year, relieving dates, month borrow, future dates |
 | [`test/data/employee_model_and_dao_test.dart`](test/data/employee_model_and_dao_test.dart) | API JSON mapping, SQLite CRUD, search, filters, sort, pagination, stats |
 | [`test/data/remote_and_pull_test.dart`](test/data/remote_and_pull_test.dart) | Auth datasource/repo login, restore, logout, delta pull & stats parsing |
+| [`test/data/employee_pull_helper_test.dart`](test/data/employee_pull_helper_test.dart) | Stale `last_pulled_at` cursor ignored when local SQLite DB is empty |
 | [`test/data/employee_repository_sync_test.dart`](test/data/employee_repository_sync_test.dart) | Offline queueing, `503`/`429` backoff, `422` stop, `401` pause, `409` merge, force delete |
 | [`test/presentation/controllers_and_widgets_test.dart`](test/presentation/controllers_and_widgets_test.dart) | Theme/Locale persistence, form validation, `EmployeeCard` highlight/trophy, KPI & network bars |
 | [`test/presentation/screens_and_sync_test.dart`](test/presentation/screens_and_sync_test.dart) | `BackgroundSyncCoordinator`, `EnumLabels`, `ConnectivityService`, Login/Directory/Detail/Settings renders |
