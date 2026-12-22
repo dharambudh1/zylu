@@ -42,7 +42,10 @@ Future<void> initAppDependencies({
   final apiClient = ApiClient(
     tokenStore: tokenStore,
     onUnauthorized: () {
-      if (Get.isRegistered<SyncController>()) {
+      final hasUser =
+          Get.isRegistered<AuthController>() &&
+          Get.find<AuthController>().currentUser.value != null;
+      if (hasUser && Get.isRegistered<SyncController>()) {
         Get.find<SyncController>().sessionExpired.value = true;
       }
     },

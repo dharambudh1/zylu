@@ -130,9 +130,18 @@ class SyncController extends GetxController {
   }
 
   Future<void> retrySingle(String employeeId) async {
+    final hasUser =
+        !Get.isRegistered<AuthController>() ||
+        Get.find<AuthController>().currentUser.value != null;
+    if (!hasUser) return;
     isSyncing.value = true;
     try {
       await _repo.syncEmployee(employeeId, force: true);
+      lastSyncError.value = '';
+    } on ApiException catch (error) {
+      lastSyncError.value = error.message;
+    } catch (error) {
+      lastSyncError.value = error.toString();
     } finally {
       isSyncing.value = false;
       await refreshStatus();

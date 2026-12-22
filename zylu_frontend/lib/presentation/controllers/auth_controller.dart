@@ -83,7 +83,7 @@ class AuthController extends GetxController {
     }
     currentUser.value = null;
     if (navigate) {
-      await Get.offAllNamed<void>(AppRoutes.login);
+      unawaited(Get.offAllNamed<void>(AppRoutes.login));
     }
   }
 }
