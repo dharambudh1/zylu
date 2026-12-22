@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/l10n/tr_keys.dart';
-import '../../core/utils/date_formatter.dart';
 import '../../domain/entities/employee_enums.dart';
 import '../controllers/employee_form_controller.dart';
+import 'employee_date_field.dart';
 import 'enum_labels.dart';
 
-/// Reusable text and dropdown fields for [EmployeeFormScreen].
+/// Reusable text, date, and dropdown fields for [EmployeeFormScreen].
 class EmployeeFormField extends StatelessWidget {
   const EmployeeFormField({
     required this.controller,
@@ -43,6 +43,7 @@ class EmployeeFormField extends StatelessWidget {
   );
 }
 
+/// Editable date pickers (joining, resignation, relieving) and employment enums.
 class EmployeeFormDropdowns extends StatelessWidget {
   const EmployeeFormDropdowns({required this.formCtrl, super.key});
 
@@ -52,20 +53,43 @@ class EmployeeFormDropdowns extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: <Widget>[
       Obx(
-        () => ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(TrKeys.joiningDate.tr),
-          subtitle: Text(
-            DateFormatter.toDisplayDate(formCtrl.joiningDate.value),
-          ),
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: formCtrl.joiningDate.value.toLocal(),
-              firstDate: DateTime(1970),
-              lastDate: DateTime(2040),
-            );
-            if (picked != null) formCtrl.joiningDate.value = picked;
+        () => EmployeeDateField(
+          label: TrKeys.joiningDate.tr,
+          value: formCtrl.joiningDate.value,
+          errorText: formCtrl.fieldErrors['joining_date'],
+          onPicked: (d) {
+            formCtrl.joiningDate.value = d;
+            formCtrl.isDirty.value = true;
+          },
+        ),
+      ),
+      Obx(
+        () => EmployeeDateField(
+          label: TrKeys.resignationDate.tr,
+          value: formCtrl.resignationDate.value,
+          errorText: formCtrl.fieldErrors['resignation_date'],
+          onPicked: (d) {
+            formCtrl.resignationDate.value = d;
+            formCtrl.isDirty.value = true;
+          },
+          onClear: () {
+            formCtrl.resignationDate.value = null;
+            formCtrl.isDirty.value = true;
+          },
+        ),
+      ),
+      Obx(
+        () => EmployeeDateField(
+          label: TrKeys.relievingDate.tr,
+          value: formCtrl.relievingDate.value,
+          errorText: formCtrl.fieldErrors['relieving_date'],
+          onPicked: (d) {
+            formCtrl.relievingDate.value = d;
+            formCtrl.isDirty.value = true;
+          },
+          onClear: () {
+            formCtrl.relievingDate.value = null;
+            formCtrl.isDirty.value = true;
           },
         ),
       ),
@@ -82,7 +106,10 @@ class EmployeeFormDropdowns extends StatelessWidget {
               )
               .toList(),
           onChanged: (v) {
-            if (v != null) formCtrl.status.value = v;
+            if (v != null) {
+              formCtrl.status.value = v;
+              formCtrl.isDirty.value = true;
+            }
           },
         ),
       ),
@@ -100,7 +127,29 @@ class EmployeeFormDropdowns extends StatelessWidget {
               )
               .toList(),
           onChanged: (v) {
-            if (v != null) formCtrl.type.value = v;
+            if (v != null) {
+              formCtrl.type.value = v;
+              formCtrl.isDirty.value = true;
+            }
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      Obx(
+        () => DropdownButtonFormField<WorkMode>(
+          initialValue: formCtrl.workMode.value,
+          decoration: InputDecoration(labelText: TrKeys.workMode.tr),
+          items: WorkMode.values
+              .map(
+                (m) => DropdownMenuItem<WorkMode>(
+                  value: m,
+                  child: Text(EnumLabels.workMode(m)),
+                ),
+              )
+              .toList(),
+          onChanged: (v) {
+            formCtrl.workMode.value = v;
+            formCtrl.isDirty.value = true;
           },
         ),
       ),

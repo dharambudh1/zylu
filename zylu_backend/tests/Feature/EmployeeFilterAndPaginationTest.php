@@ -32,10 +32,12 @@ it('filters by search, facets, highlighted boundary, tiers, trashed, sort, and u
     Employee::factory()->exactFiveYears()->create(['first_name' => 'ExactFive', 'department' => 'Design']);
     Employee::factory()->create([
         'employment_status' => EmploymentStatus::Active,
+        'department' => 'Finance',
         'joining_date' => $today->subYearsNoOverflow(2)->format('Y-m-d'),
     ]);
     Employee::factory()->create([
         'employment_status' => EmploymentStatus::Active,
+        'department' => 'Operations',
         'joining_date' => $today->subMonths(3)->format('Y-m-d'),
     ]);
     $trashed = Employee::factory()->create();

@@ -11,7 +11,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/employee_detail_parts.dart';
 import '../widgets/platform_back_button.dart';
 
-/// Full employee detail view with tenure trophy card and lifecycle actions.
+/// Full employee detail view with tenure trophy card and floating Edit/Restore CTA.
 class EmployeeDetailScreen extends StatelessWidget {
   const EmployeeDetailScreen({required this.employee, super.key});
 
@@ -28,85 +28,65 @@ class EmployeeDetailScreen extends StatelessWidget {
         leading: const PlatformBackButton(),
         title: Text(employee.employeeCode),
         actions: <Widget>[
-          if (!employee.isDeleted)
-            IconButton(
-              tooltip: TrKeys.editEmployee.tr,
-              onPressed: () =>
-                  Get.offNamed<void>(AppRoutes.form, arguments: employee),
-              icon: HugeIcon(
-                icon: HugeIcons.strokeRoundedEdit02,
-                color: theme.colorScheme.onSurface,
-                size: 20,
-              ),
+          IconButton(
+            tooltip: employee.isDeleted
+                ? TrKeys.forceDelete.tr
+                : TrKeys.delete.tr,
+            onPressed: () async {
+              final ok = await ConfirmDialog.show(
+                context,
+                message: employee.isDeleted
+                    ? TrKeys.confirmForceDelete.tr
+                    : TrKeys.confirmDelete.tr,
+                confirmLabel: employee.isDeleted
+                    ? TrKeys.forceDelete.tr
+                    : TrKeys.delete.tr,
+                isDestructive: true,
+              );
+              if (!ok) return;
+              if (employee.isDeleted) {
+                await dir.deletePermanently(employee.id);
+              } else {
+                await dir.moveToTrash(employee.id);
+              }
+              Get.back<void>();
+            },
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedDelete02,
+              color: AppColors.dangerFor(b),
+              size: 20,
             ),
+          ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          if (employee.isDeleted) {
+            await dir.restoreFromTrash(employee.id);
+            Get.back<void>();
+            return;
+          }
+          await Get.offNamed<void>(AppRoutes.form, arguments: employee);
+        },
+        icon: HugeIcon(
+          icon: employee.isDeleted
+              ? HugeIcons.strokeRoundedRestoreBin
+              : HugeIcons.strokeRoundedEdit02,
+          color: theme.colorScheme.onPrimary,
+          size: 18,
+        ),
+        label: Text(
+          employee.isDeleted ? TrKeys.restore.tr : TrKeys.editEmployee.tr,
+        ),
       ),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: <Widget>[
             EmployeeDetailHeader(employee: employee),
             const SizedBox(height: 14),
             EmployeeDetailInfoCard(employee: employee),
-            const SizedBox(height: 18),
-            if (!employee.isDeleted)
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final ok = await ConfirmDialog.show(
-                    context,
-                    message: TrKeys.confirmDelete.tr,
-                    confirmLabel: TrKeys.delete.tr,
-                    isDestructive: true,
-                  );
-                  if (!ok) return;
-                  await dir.moveToTrash(employee.id);
-                  Get.back<void>();
-                },
-                icon: HugeIcon(
-                  icon: HugeIcons.strokeRoundedDelete02,
-                  color: AppColors.dangerFor(b),
-                  size: 18,
-                ),
-                label: Text(
-                  TrKeys.delete.tr,
-                  style: TextStyle(color: AppColors.dangerFor(b)),
-                ),
-              )
-            else
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        await dir.restoreFromTrash(employee.id);
-                        Get.back<void>();
-                      },
-                      child: Text(TrKeys.restore.tr),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        final ok = await ConfirmDialog.show(
-                          context,
-                          message: TrKeys.confirmForceDelete.tr,
-                          confirmLabel: TrKeys.forceDelete.tr,
-                          isDestructive: true,
-                        );
-                        if (!ok) return;
-                        await dir.deletePermanently(employee.id);
-                        Get.back<void>();
-                      },
-                      child: Text(
-                        TrKeys.forceDelete.tr,
-                        style: TextStyle(color: AppColors.dangerFor(b)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
           ],
         ),
       ),

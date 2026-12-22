@@ -2,6 +2,26 @@
 
 Full-stack **offline-first Employee Management** application built with **Laravel 13 (PHP 8.5)** + **SQLite (WAL)** + **Sanctum** (`zylu_backend/`) and **Flutter 3.50** + **GetX** + **Clean Architecture** + **offline-first SQLite** (`zylu_frontend/`).
 
+## Phone Screenshots
+
+### Android (Universal Release APK · `emulator-5554`)
+
+| 1. Login | 2. Dashboard | 3. View Profile | 4. Add Employee | 5. Edit Employee | 6. Delete Confirm | 7. Settings |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/android/01_login.png" width="110" alt="Android Login" /> | <img src="assets/screenshots/android/02_dashboard.png" width="110" alt="Android Dashboard" /> | <img src="assets/screenshots/android/03_view_employee.png" width="110" alt="Android View Employee" /> | <img src="assets/screenshots/android/04_add_employee.png" width="110" alt="Android Add Employee" /> | <img src="assets/screenshots/android/05_edit_employee.png" width="110" alt="Android Edit Employee" /> | <img src="assets/screenshots/android/06_delete_employee.png" width="110" alt="Android Delete Confirm" /> | <img src="assets/screenshots/android/07_settings.png" width="110" alt="Android Settings" /> |
+
+### iOS (`iPhone 18 Pro · iOS 27.2`)
+
+| 1. Login | 2. Dashboard | 3. View Profile | 4. Add Employee | 5. Edit Employee | 6. Delete Confirm | 7. Settings |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/ios/01_login.png" width="110" alt="iOS Login" /> | <img src="assets/screenshots/ios/02_dashboard.png" width="110" alt="iOS Dashboard" /> | <img src="assets/screenshots/ios/03_view_employee.png" width="110" alt="iOS View Employee" /> | <img src="assets/screenshots/ios/04_add_employee.png" width="110" alt="iOS Add Employee" /> | <img src="assets/screenshots/ios/05_edit_employee.png" width="110" alt="iOS Edit Employee" /> | <img src="assets/screenshots/ios/06_delete_employee.png" width="110" alt="iOS Delete Confirm" /> | <img src="assets/screenshots/ios/07_settings.png" width="110" alt="iOS Settings" /> |
+
+## APK Download
+
+| Build | Download | Architectures | Notes |
+| --- | --- | --- | --- |
+| **Universal Release APK** | [zylu-universal.apk](assets/releases/zylu-universal.apk) | `armeabi-v7a`, `arm64-v8a`, `x86_64` | Connects directly to live Render HTTPS API (`~58 MB`) |
+
 ## Structure
 
 ```text
