@@ -41,7 +41,7 @@ class _DirectorySearchFieldState extends State<DirectorySearchField> {
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
-          vertical: 12,
+          vertical: 10,
         ),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 40,
